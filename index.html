@@ -36,9 +36,7 @@
   .versus{font-size:19px;font-weight:800;letter-spacing:-.02em}.versus span{color:var(--sub);font-weight:600;font-size:14px}
   .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid var(--line);font-size:13px;font-weight:700}
   .pill.hearts{color:#ff2d55;letter-spacing:2px}
-  .board-persp{perspective:620px;perspective-origin:50% 30%}
-  .board{border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 18px 44px rgba(31,64,104,.18);transform-origin:50% 88%;transition:transform .65s cubic-bezier(.22,1,.32,1);will-change:transform;background:#dceefb}
-  .board.tilt{transform:rotateX(28deg) scale(1.04) translateY(10px);box-shadow:0 60px 90px rgba(10,40,80,.35),inset 0 -80px 90px rgba(0,60,120,.22)} .board{filter:none;transition:transform .65s cubic-bezier(.22,1,.32,1),filter .65s}
+  .board{border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 18px 44px rgba(31,64,104,.18);background:#dceefb}
   .board.shake{animation:shake .38s cubic-bezier(.36,.07,.19,.97)}
   @keyframes shake{10%,90%{translate:-2px 1px}20%,80%{translate:4px -2px}30%,50%,70%{translate:-7px 3px}40%,60%{translate:7px -3px}}
   canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
@@ -117,10 +115,10 @@
             <button class="pill" id="soundBtn" style="cursor:pointer;font:inherit">🔊 音效</button>
           </div>
         </div>
-        <div class="board-persp"><div class="board" id="board"><canvas id="cv" width="920" height="540"></canvas></div></div>
+        <div><div class="board" id="board"><canvas id="cv" width="920" height="540"></canvas></div></div>
         <div class="power"><i id="powerBar"></i></div>
         <div class="controls">
-          <p class="hint"><b>按住往后拉</b>瞄准，松手投壶。拉得越远，壶越猛——瞄准时棋盘会切入 <b>3D 视角</b>。</p>
+          <p class="hint"><b>按住往后拉</b>瞄准，松手投壶。拉得越远，壶越猛。</p>
           <div class="seg" id="spinSeg">
             <button data-spin="-1">↩ 左旋</button><button data-spin="0" class="on">直行</button><button data-spin="1">右旋 ↪</button>
           </div>
@@ -370,12 +368,12 @@ function makeStone(team,x,y,vx,vy,opts){opts=opts||{};
     spin:opts.spin||0,curve:opts.curve||0,exploded:false,dead:false};}
 function throwPlayer(dir,power){
   const b=new Set(S.buffs);S.buffs.clear();
-  const sp=180+power*560;
+  const sp=150+power*300;
   const st=makeStone('player',LAUNCH.x,LAUNCH.y,dir.x*sp,dir.y*sp,{
     r:b.has('giant')?24:STONE_R,m:b.has('giant')?2.6:1,buffs:b,
     spin:S.spin||(b.has('vortex')?1:0),curve:b.has('vortex')?190:52});
   S.blinded=false;S.stones.push(st);S.pLeft--;S.moving=st;S.combo=0;S.phase='moving';
-  board.classList.add('tilt');sfx.throw();burst(LAUNCH.x,LAUNCH.y,16,['#ffffff','#cfe9ff'],130);
+  sfx.throw();burst(LAUNCH.x,LAUNCH.y,16,['#ffffff','#cfe9ff'],130);
   syncUI();
 }
 function throwGod(){
@@ -389,7 +387,7 @@ function throwGod(){
   const sp=Math.sqrt(2*FRICTION*d)*rnd(.97,1.05);
   const st=makeStone('god',LAUNCH.x,LAUNCH.y,dx/d*sp,dy/d*sp,{spin:1,r:g.smash?20:STONE_R,m:g.smash?2.2:1,curve:g.curve?rnd(-150,150):rnd(-26,26)});
   S.stones.push(st);S.gLeft--;S.moving=st;S.phase='moving';
-  board.classList.add('tilt');sfx.throw();log(g.name+'投出一壶…');syncUI();
+  sfx.throw();log(g.name+'投出一壶…');syncUI();
 }
 
 function stepPhysics(dt){
@@ -456,7 +454,7 @@ function explode(st){
 function resumeMoving(){S.phase='moving';S.moving={team:'wave',buffs:new Set()};syncUI();}
 
 function afterThrow(){
-  board.classList.remove('tilt');
+  
   const st=S.moving;S.moving=null;
   if(st&&st.team==='player'){
     if(st.buffs.has('bomb')&&!st.exploded&&!st.dead){explode(st);resumeMoving();return;}
@@ -517,7 +515,7 @@ function liveScore(){
 }
 function endBattle(){
   const sc=liveScore(),g=GODS[S.god];
-  S.phase='over';board.classList.remove('tilt');syncUI();
+  S.phase='over';syncUI();
   if(sc.p>=sc.g){
     S.run+=120+S.god*80;sfx.win();
     burst(HOUSE.x,HOUSE.y,120,['#ffd60a','#ff9f0a','#bf5af2','#30d158','#ffffff'],520);
@@ -549,12 +547,6 @@ function draw(){
   const ice=ctx.createLinearGradient(0,0,W,H);
   ice.addColorStop(0,'#eef7ff');ice.addColorStop(.55,'#d8ecfd');ice.addColorStop(1,'#c3e0fa');
   ctx.fillStyle=ice;ctx.fillRect(0,0,W,H);
-  if(board.classList.contains('tilt')){ // ground perspective grid + depth
-    ctx.strokeStyle='rgba(0,90,200,.22)';ctx.lineWidth=1.5;
-    for(let i=0;i<=12;i++){const x=i*(W/12);ctx.beginPath();ctx.moveTo(W/2+(x-W/2)*.25,H*.08);ctx.lineTo(x,H);ctx.stroke();}
-    for(let i=0;i<10;i++){const y=H*.1+Math.pow(i/9,1.7)*H*.9;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
-    const vg=ctx.createLinearGradient(0,0,0,H);vg.addColorStop(0,'rgba(180,220,255,.45)');vg.addColorStop(.45,'rgba(255,255,255,0)');vg.addColorStop(1,'rgba(0,40,90,.14)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
-  }
   ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.4;
   for(let i=0;i<26;i++){const y=(i*47)%H;ctx.beginPath();ctx.moveTo(0,y);
     ctx.bezierCurveTo(W*.3,y+14,W*.7,y-14,W,y+8);ctx.stroke();}
@@ -595,10 +587,9 @@ function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);
   ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
   ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function drawStone(s,ghost){
-  const tilt=board.classList.contains('tilt');
-  const depth=tilt?(.72+(s.y/H)*.55):1; s._r=R*depth; ctx.beginPath();ctx.ellipse(s.x+8*depth,s.y+s._r*.95,s._r*1.25,tilt?s._r*.55:s._r*.4,0,0,7);
-  ctx.fillStyle='rgba(20,50,90,.24)';ctx.fill();
-  const R=s._r||R; const color=s.team==='player'?'#ff453a':GODS[S.god].color;
+  const R=s.r||STONE_R;
+  ctx.beginPath();ctx.ellipse(s.x+6,s.y+R*.95,R*1.2,R*.38,0,0,7);
+  ctx.fillStyle='rgba(20,50,90,.24)';ctx.fill(); const color=s.team==='player'?'#ff453a':GODS[S.god].color;
   const g=ctx.createRadialGradient(s.x-R*.35,s.y-R*.4,R*.15,s.x,s.y,R*1.15);
   g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#e8edf2');g.addColorStop(1,'#9fb2c4');
   ctx.beginPath();ctx.arc(s.x,s.y,R,0,7);ctx.fillStyle=g;ctx.fill();
@@ -614,7 +605,7 @@ function drawStone(s,ghost){
     ctx.fillText(icons[0],s.x,s.y-R-8);ctx.textAlign='left';}
 }
 function drawAim(){
-  const dir=S.aim.dir,power=S.aim.power,sp=180+power*560;
+  const dir=S.aim.dir,power=S.aim.power,sp=150+power*300;
   let x=LAUNCH.x,y=LAUNCH.y,vx=dir.x*sp,vy=dir.y*sp;
   const curve=S.buffs.has('vortex')?190:52,spin=S.spin||(S.buffs.has('vortex')?1:0),dt=1/30;
   const steps=S.blinded&&!S.buffs.has('sniper')?12:(S.buffs.has('sniper')?150:44);
@@ -671,7 +662,7 @@ cv.addEventListener('pointermove',e=>{
 function endDrag(){
   if(!dragStart)return;dragStart=null;$('powerBar').style.width='0%';
   if(S.phase==='aim'&&S.aim&&S.aim.power>.06){const a=S.aim;S.aim=null;throwPlayer(a.dir,a.power);}
-  else{S.aim=null;board.classList.remove('tilt');}
+  else{S.aim=null;}
 }
 cv.addEventListener('pointerup',endDrag);
 cv.addEventListener('pointercancel',endDrag);
