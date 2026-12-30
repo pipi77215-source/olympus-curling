@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>诸神冰壶 · Olympus Curling</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--ink:#1d1d1f;--sub:#6e6e73;--blue:#0071e3;--gold:#bf4800;--glass:rgba(255,255,255,.66);--glass2:rgba(255,255,255,.82);--line:rgba(0,0,0,.08);--shadow:0 20px 60px rgba(0,0,0,.10),0 2px 10px rgba(0,0,0,.05)}
+  body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);min-height:100vh;overflow-x:hidden;letter-spacing:-.01em;
+    background:radial-gradient(900px 520px at 12% -10%,rgba(0,113,227,.20),transparent 60%),radial-gradient(820px 520px at 92% 0%,rgba(191,90,242,.18),transparent 60%),radial-gradient(700px 600px at 50% 115%,rgba(255,159,10,.16),transparent 60%),#f5f5f7}
+  .wrap{max-width:1180px;margin:0 auto;padding:44px 22px 56px}
+  header{text-align:center;margin-bottom:26px}
+  .eyebrow{font-size:13px;font-weight:700;letter-spacing:.22em;color:var(--blue);text-transform:uppercase}
+  h1{font-size:clamp(44px,7vw,76px);line-height:1.02;font-weight:800;letter-spacing:-.035em;margin:10px 0}
+  h1 .grad{background:linear-gradient(92deg,#0071e3,#bf5af2 55%,#ff9f0a);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .subtitle{font-size:clamp(16px,2.4vw,21px);color:var(--sub);font-weight:500}.subtitle b{color:var(--ink)}
+  .path{display:flex;justify-content:center;align-items:center;margin:26px auto 4px;max-width:980px;flex-wrap:wrap}
+  .god-node{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:72px;z-index:1}
+  .god-face{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;overflow:hidden;background:var(--glass2);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%);border:1px solid var(--line);box-shadow:0 6px 20px rgba(0,0,0,.08);transition:all .45s cubic-bezier(.2,.9,.25,1.2);filter:grayscale(.85);opacity:.55}
+  .god-node.now .god-face{filter:none;opacity:1;transform:scale(1.22);border-color:rgba(0,113,227,.5);box-shadow:0 0 0 6px rgba(0,113,227,.14),0 14px 34px rgba(0,113,227,.25)}
+  .god-node.done .god-face{filter:none;opacity:1;box-shadow:0 0 0 3px rgba(48,209,88,.55),0 8px 22px rgba(48,209,88,.3)}
+  .avatar{width:100%;height:100%;display:block;border-radius:50%}
+  .vsbar{display:flex;align-items:center;gap:14px}
+  .vs-ava{width:64px;height:64px;border-radius:50%;overflow:hidden;flex:none;box-shadow:0 8px 24px rgba(0,0,0,.16);border:2px solid #fff}
+  .vs-ava.god{box-shadow:0 0 0 3px rgba(191,90,242,.35),0 8px 24px rgba(0,0,0,.16)}
+  .vs-mid{text-align:center;line-height:1.1}.vs-mid b{font-size:22px;letter-spacing:-.02em}.vs-mid span{display:block;color:var(--sub);font-size:12px;font-weight:700;margin-top:3px}
+  .vs-name{font-size:15px;font-weight:800;text-align:center}.vs-name span{display:block;color:var(--sub);font-size:11px;font-weight:700}
+  .god-name{font-size:13px;font-weight:700}.god-lv{font-size:11px;color:var(--sub);font-weight:600;letter-spacing:.08em}
+  .path-line{flex:1;height:3px;border-radius:3px;background:linear-gradient(90deg,rgba(0,113,227,.35),rgba(191,90,242,.35));margin:0 -6px 34px}
+  .layout{display:grid;grid-template-columns:1fr 302px;gap:20px;align-items:start;margin-top:22px}
+  @media(max-width:920px){.layout{grid-template-columns:1fr}}
+  .card{background:var(--glass);backdrop-filter:blur(22px) saturate(180%);-webkit-backdrop-filter:blur(22px) saturate(180%);border:1px solid rgba(255,255,255,.75);border-radius:28px;box-shadow:var(--shadow)}
+  .stage{padding:18px}
+  .stage-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 6px 14px;flex-wrap:wrap}
+  .versus{font-size:19px;font-weight:800;letter-spacing:-.02em}.versus span{color:var(--sub);font-weight:600;font-size:14px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:7px 13px;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid var(--line);font-size:13px;font-weight:700}
+  .pill.hearts{color:#ff2d55;letter-spacing:2px}
+  .board-persp{perspective:620px;perspective-origin:50% 30%}
+  .board{border-radius:22px;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 18px 44px rgba(31,64,104,.18);transform-origin:50% 88%;transition:transform .65s cubic-bezier(.22,1,.32,1);will-change:transform;background:#dceefb}
+  .board.tilt{transform:rotateX(28deg) scale(1.04) translateY(10px);box-shadow:0 60px 90px rgba(10,40,80,.35),inset 0 -80px 90px rgba(0,60,120,.22)} .board{filter:none;transition:transform .65s cubic-bezier(.22,1,.32,1),filter .65s}
+  .board.shake{animation:shake .38s cubic-bezier(.36,.07,.19,.97)}
+  @keyframes shake{10%,90%{translate:-2px 1px}20%,80%{translate:4px -2px}30%,50%,70%{translate:-7px 3px}40%,60%{translate:7px -3px}}
+  canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+  .controls{display:flex;align-items:center;gap:10px;padding:16px 6px 4px;flex-wrap:wrap}
+  .hint{flex:1;min-width:210px;color:var(--sub);font-size:14px;font-weight:550;line-height:1.45}.hint b{color:var(--ink)}
+  .seg{display:flex;background:rgba(120,120,128,.14);border-radius:999px;padding:3px}
+  .seg button{border:0;background:transparent;font:inherit;font-size:13px;font-weight:700;color:var(--sub);padding:7px 14px;border-radius:999px;cursor:pointer;transition:all .25s}
+  .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.14)}
+  .btn{border:0;font:inherit;font-weight:700;font-size:15px;padding:11px 22px;border-radius:999px;cursor:pointer;transition:all .25s}
+  .btn.primary{background:var(--blue);color:#fff;box-shadow:0 8px 22px rgba(0,113,227,.35)}
+  .btn.primary:hover{transform:translateY(-1px);box-shadow:0 12px 28px rgba(0,113,227,.42)}
+  .btn.ghost{background:rgba(255,255,255,.8);color:var(--ink);border:1px solid var(--line)}
+  .power{height:8px;border-radius:99px;background:rgba(120,120,128,.18);overflow:hidden;margin:12px 6px 2px}
+  .power i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,#30d158,#ffd60a 62%,#ff453a);transition:width .05s linear}
+  .side{display:flex;flex-direction:column;gap:20px}.panel{padding:22px}
+  .panel h3{font-size:13px;font-weight:800;letter-spacing:.14em;color:var(--sub);text-transform:uppercase;margin-bottom:14px}
+  .score-row{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+  .score-row:last-child{border-bottom:0}
+  .who{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px}
+  .dot{width:14px;height:14px;border-radius:50%;box-shadow:inset 0 -3px 6px rgba(0,0,0,.25),0 2px 5px rgba(0,0,0,.2)}
+  .big-score{font-size:30px;font-weight:800;letter-spacing:-.03em}
+  .pips{font-size:12px;letter-spacing:3px;color:var(--sub)}
+  .run-score{font-size:15px;color:var(--sub);font-weight:600;margin-top:12px}.run-score b{color:var(--gold);font-size:20px}
+  .god-skill{font-size:14px;line-height:1.55;color:var(--sub);font-weight:550}.god-skill b{color:var(--ink)}
+  .log{font-size:13.5px;line-height:1.65;color:var(--sub);font-weight:550;max-height:150px;overflow:hidden}
+  .log div:first-child{color:var(--ink);font-weight:700}
+  .hand{margin-top:20px;padding:22px}
+  .hand-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px;flex-wrap:wrap;gap:6px}
+  .hand-head h3{font-size:20px;font-weight:800;letter-spacing:-.02em}
+  .hand-head span{font-size:13px;color:var(--sub);font-weight:600}
+  .cards{display:flex;gap:14px;flex-wrap:wrap;min-height:118px}
+  .empty-hand{color:var(--sub);font-weight:600;font-size:14px;align-self:center}
+  .skill{width:128px;padding:16px 14px 13px;border-radius:20px;cursor:pointer;text-align:left;font:inherit;color:var(--ink);background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(255,255,255,.6));border:1.5px solid var(--line);box-shadow:0 8px 22px rgba(0,0,0,.07);transition:all .28s cubic-bezier(.2,.9,.3,1.3);position:relative}
+  .skill:hover{transform:translateY(-7px) rotate(-1deg);box-shadow:0 20px 36px rgba(0,0,0,.14)}
+  .skill .ic{font-size:34px;display:block;margin-bottom:8px}
+  .skill .nm{font-weight:800;font-size:15px;display:block}
+  .skill .ds{font-size:12px;color:var(--sub);font-weight:550;line-height:1.45;display:block;margin-top:4px}
+  .skill .rar{position:absolute;top:10px;right:12px;font-size:10px;font-weight:800;letter-spacing:.1em}
+  .skill.common{border-color:rgba(110,110,115,.45)}.skill.common .rar{color:#6e6e73}
+  .skill.rare{border-color:rgba(10,132,255,.65);background:linear-gradient(160deg,rgba(219,238,255,.96),rgba(255,255,255,.65));box-shadow:0 8px 24px rgba(10,132,255,.16)}.skill.rare .rar{color:#0a84ff}
+  .skill.mythic{border-color:rgba(255,159,10,.9);background:linear-gradient(160deg,rgba(255,240,199,.98),rgba(255,214,224,.7));box-shadow:0 0 0 2px rgba(255,159,10,.22),0 14px 34px rgba(255,159,10,.3)}.skill.mythic .rar{color:#bf4800}
+  .skill.armed{outline:3px solid rgba(48,209,88,.65);transform:translateY(-7px)}
+  .overlay{position:fixed;inset:0;z-index:50;display:none;place-items:center;padding:20px;background:rgba(245,245,247,.45);backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%)}
+  .overlay.show{display:grid}
+  .sheet{max-width:760px;width:100%;text-align:center;padding:42px 34px 36px;border-radius:34px;background:rgba(255,255,255,.78);backdrop-filter:blur(28px) saturate(190%);-webkit-backdrop-filter:blur(28px) saturate(190%);border:1px solid rgba(255,255,255,.85);box-shadow:0 34px 90px rgba(0,0,0,.18);animation:pop .5s cubic-bezier(.2,1.2,.3,1)}
+  @keyframes pop{from{opacity:0;transform:translateY(26px) scale(.96)}to{opacity:1;transform:none}}
+  .sheet .kicker{font-size:13px;font-weight:800;letter-spacing:.22em;color:var(--blue);text-transform:uppercase}
+  .sheet h2{font-size:clamp(30px,5vw,44px);font-weight:800;letter-spacing:-.03em;margin:10px 0 8px}
+  .sheet p{color:var(--sub);font-size:16px;font-weight:550;line-height:1.55;max-width:520px;margin:0 auto}
+  .draft{display:flex;gap:16px;justify-content:center;margin-top:28px;flex-wrap:wrap}
+  .draft .skill{width:196px;padding:24px 20px 20px;border-radius:26px}
+  .draft .skill .ic{font-size:52px}.draft .skill .nm{font-size:19px}.draft .skill .ds{font-size:13.5px}
+  .draft .skill:hover{transform:translateY(-10px) scale(1.03) rotate(-.6deg)}
+  .sheet .btn{margin-top:28px;font-size:17px;padding:14px 34px}
+  .banner{position:fixed;left:50%;top:16%;transform:translate(-50%,-16px) scale(.92);z-index:60;pointer-events:none;font-size:clamp(30px,6vw,54px);font-weight:900;letter-spacing:-.03em;white-space:nowrap;opacity:0;background:linear-gradient(92deg,#0071e3,#bf5af2,#ff9f0a);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 8px 24px rgba(0,0,0,.18));transition:all .32s cubic-bezier(.2,1.4,.3,1)}
+  .banner.show{opacity:1;transform:translate(-50%,0) scale(1)}
+  footer{text-align:center;color:var(--sub);font-size:13px;font-weight:550;margin-top:30px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Olympus Curling · Roguelike</div>
+    <h1>诸神<span class="grad">冰壶</span></h1>
+    <p class="subtitle">一壶定乾坤。抽技能、撞飞神明，从<b>酒神</b>一路打到<b>宙斯</b>。</p>
+    <div class="path" id="path"></div>
+  </header>
+  <div class="layout">
+    <div>
+      <section class="card stage">
+        <div class="stage-top">
+          <div class="versus vsbar" id="versus"></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <span class="pill hearts" id="hearts">❤️❤️❤️</span>
+            <span class="pill" id="turnPill">准备中</span>
+            <button class="pill" id="soundBtn" style="cursor:pointer;font:inherit">🔊 音效</button>
+          </div>
+        </div>
+        <div class="board-persp"><div class="board" id="board"><canvas id="cv" width="920" height="540"></canvas></div></div>
+        <div class="power"><i id="powerBar"></i></div>
+        <div class="controls">
+          <p class="hint"><b>按住往后拉</b>瞄准，松手投壶。拉得越远，壶越猛——瞄准时棋盘会切入 <b>3D 视角</b>。</p>
+          <div class="seg" id="spinSeg">
+            <button data-spin="-1">↩ 左旋</button><button data-spin="0" class="on">直行</button><button data-spin="1">右旋 ↪</button>
+          </div>
+          <button class="btn ghost" id="restartBtn">↻ 重开一局</button>
+        </div>
+      </section>
+      <section class="card hand">
+        <div class="hand-head"><h3>🃏 我的技能手牌</h3><span>点一张卡激活 · 抽卡概率 常见60% / 稀有30% / 罕见10%</span></div>
+        <div class="cards" id="hand"><div class="empty-hand">还没有技能——先抽第一张神赐卡 ✨</div></div>
+      </section>
+    </div>
+    <aside class="side">
+      <section class="card panel">
+        <h3>本局比分</h3>
+        <div class="score-row"><div class="who"><span class="dot" style="background:#ff453a"></span>你 <span class="pips" id="pPips"></span></div><div class="big-score" id="pScore">0</div></div>
+        <div class="score-row"><div class="who"><span class="dot" id="godDot" style="background:#bf5af2"></span><span id="godWho">酒神</span> <span class="pips" id="gPips"></span></div><div class="big-score" id="gScore">0</div></div>
+        <div class="run-score">本轮总分 <b id="runScore">0</b> · 撞击连击攒「神赐」抽卡</div>
+        <div class="power" style="margin:10px 0 0"><i id="favorBar" style="background:linear-gradient(90deg,#bf5af2,#ff9f0a)"></i></div>
+      </section>
+      <section class="card panel"><h3>对手情报</h3><p class="god-skill" id="godSkill"></p></section>
+      <section class="card panel"><h3>战况</h3><div class="log" id="log"></div></section>
+    </aside>
+  </div>
+  <footer>离线单文件 · 无需联网 &nbsp;|&nbsp; 计分规则：只有离圆心最近的一方得分，每颗比对方最佳更近的壶记 1 分<br>小贴士：把神的壶撞出大本营，比自己停进圆心更爽。</footer>
+</div>
+<div class="banner" id="banner"></div>
+<div class="overlay" id="overlay"><div class="sheet">
+  <div class="kicker" id="sheetKicker">神赐降临</div>
+  <h2 id="sheetTitle">抽一张技能卡</h2><p id="sheetText"></p>
+  <div class="draft" id="draft"></div>
+  <button class="btn primary" id="sheetBtn" style="display:none">继续</button>
+</div></div>
+
+<script>
+"use strict";
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d'),board=document.getElementById('board');
+const W=920,H=540,HOUSE={x:728,y:270,r:112},LAUNCH={x:118,y:270};
+const FRICTION=138,STONE_R=16;
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const rnd=(a,b)=>a+Math.random()*(b-a);
+
+function avatarSVG(kind){
+  const bg={koda:['#fff3d6','#ffd9a8'],wine:['#e9d5ff','#a855f7'],love:['#ffe4ec','#ff6b9d'],moon:['#e0e7ff','#6366f1'],war:['#fee2e2','#dc2626'],sea:['#cffafe','#0284c7'],hades:['#e5e7eb','#111827'],sun:['#fef3c7','#f59e0b'],zeus:['#fef9c3','#eab308']}[kind]||['#eee','#999'];
+  const uid=kind+Math.random().toString(36).slice(2,7);
+  let inner='';
+  if(kind==='koda'){
+    inner=`<circle cx="28" cy="30" r="13" fill="#fffaf0"/><circle cx="72" cy="30" r="13" fill="#fffaf0"/><circle cx="28" cy="30" r="6" fill="#ffd1dc"/><circle cx="72" cy="30" r="6" fill="#ffd1dc"/>
+    <ellipse cx="50" cy="55" rx="34" ry="32" fill="#fffaf0"/><ellipse cx="50" cy="62" rx="22" ry="18" fill="#fff"/>
+    <circle cx="39" cy="53" r="4.5" fill="#1d1d1f"/><circle cx="61" cy="53" r="4.5" fill="#1d1d1f"/><circle cx="40.5" cy="51.5" r="1.4" fill="#fff"/><circle cx="62.5" cy="51.5" r="1.4" fill="#fff"/>
+    <path d="M44 64 Q50 69 56 64" stroke="#1d1d1f" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="31" cy="63" rx="7" ry="4.5" fill="#ffb3c6" opacity=".85"/><ellipse cx="69" cy="63" rx="7" ry="4.5" fill="#ffb3c6" opacity=".85"/>
+    <path d="M38 27 Q50 18 62 27" stroke="#f2d5a0" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+  }else{
+    const skin={wine:'#f3c6a5',love:'#ffd9c4',moon:'#e8e4f5',war:'#e8a87c',sea:'#c98d64',hades:'#cbd5e1',sun:'#f0b27a',zeus:'#eec39a'}[kind];
+    const hair={wine:'#6d28d9',love:'#be185d',moon:'#334155',war:'#7f1d1d',sea:'#075985',hades:'#020617',sun:'#b45309',zeus:'#f8fafc'}[kind];
+    inner=`<path d="M18 100 Q22 76 50 74 Q78 76 82 100Z" fill="${hair}"/><ellipse cx="50" cy="52" rx="25" ry="29" fill="${skin}"/>
+    <path d="M24 48 Q22 18 50 16 Q78 18 76 48 Q66 30 50 31 Q34 30 24 48Z" fill="${hair}"/>
+    <circle cx="41" cy="52" r="3.2" fill="#1d1d1f"/><circle cx="59" cy="52" r="3.2" fill="#1d1d1f"/>
+    <path d="M36 45 Q41 42 46 45M54 45 Q59 42 64 45" stroke="#1d1d1f" stroke-width="2.2" fill="none" stroke-linecap="round"/>
+    <path d="M44 66 Q50 69 56 66" stroke="#9a3412" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+    if(kind==='wine')inner+=`<g fill="#7c3aed"><circle cx="28" cy="28" r="6"/><circle cx="38" cy="22" r="6"/><circle cx="33" cy="36" r="6"/></g><path d="M38 16 Q48 8 56 16 Q46 20 38 16" fill="#22c55e"/>`;
+    if(kind==='love')inner+=`<path d="M50 24 C42 12 26 20 32 31 C36 38 50 46 50 46 C50 46 64 38 68 31 C74 20 58 12 50 24Z" fill="#ff2d55"/><ellipse cx="34" cy="62" rx="6" ry="4" fill="#ffb3c6"/><ellipse cx="66" cy="62" rx="6" ry="4" fill="#ffb3c6"/>`;
+    if(kind==='moon')inner+=`<path d="M68 12 A18 18 0 1 0 68 44 A14 14 0 1 1 68 12Z" fill="#facc15"/><circle cx="30" cy="24" r="2.4" fill="#fff"/><circle cx="78" cy="58" r="2" fill="#fff"/>`;
+    if(kind==='war')inner+=`<path d="M24 42 Q26 14 50 12 Q74 14 76 42 L66 42 Q64 26 50 25 Q36 26 34 42Z" fill="#991b1b"/><path d="M50 4 L56 22 L44 22Z" fill="#ef4444"/><rect x="24" y="40" width="52" height="6" rx="3" fill="#f59e0b"/>`;
+    if(kind==='sea')inner+=`<path d="M30 68 Q50 96 70 68 Q66 88 50 90 Q34 88 30 68" fill="#e0f2fe"/><path d="M76 18 V58M66 18 V34 Q66 42 76 42 Q86 42 86 34 V18" stroke="#facc15" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+    if(kind==='hades')inner+=`<path d="M20 58 Q18 12 50 10 Q82 12 80 58 L68 58 Q70 28 50 27 Q30 28 32 58Z" fill="#020617"/><circle cx="41" cy="52" r="3.6" fill="#a78bfa"/><circle cx="59" cy="52" r="3.6" fill="#a78bfa"/><path d="M34 78 L42 70 L50 78 L58 70 L66 78" stroke="#a78bfa" stroke-width="3" fill="none"/>`;
+    if(kind==='sun')inner+=`<g stroke="#f59e0b" stroke-width="4" stroke-linecap="round">${Array.from({length:12},(_,i)=>{const a=i*Math.PI/6;return `<line x1="${50+Math.cos(a)*34}" y1="${50+Math.sin(a)*34}" x2="${50+Math.cos(a)*44}" y2="${50+Math.sin(a)*44}"/>`}).join('')}</g><circle cx="50" cy="18" r="7" fill="#facc15"/>`;
+    if(kind==='zeus')inner+=`<path d="M28 64 Q30 94 50 96 Q70 94 72 64 Q62 78 50 76 Q38 78 28 64" fill="#f8fafc"/><path d="M74 14 L60 40 H70 L58 62 L84 34 H72 L84 14Z" fill="#facc15" stroke="#eab308" stroke-width="1.5"/>`;
+  }
+  return `<svg class="avatar" viewBox="0 0 100 100" role="img" aria-label="${kind}"><defs><linearGradient id="${uid}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${bg[0]}"/><stop offset="1" stop-color="${bg[1]}"/></linearGradient></defs><rect width="100" height="100" fill="url(#${uid})"/>${inner}</svg>`;
+}
+
+const GODS=[
+ {name:'酒神',full:'狄俄尼索斯',ava:'wine',lv:'LV.1 · 小神',color:'#bf5af2',err:66,curve:true,
+  skill:'<b>醉酒摇晃</b>——他的壶会蛇形走位，落点全靠缘分。热身而已，撞飞他！'},
+ {name:'爱神',full:'阿佛洛狄忒',ava:'love',lv:'LV.2',color:'#ff375f',err:52,magnet:30,
+  skill:'<b>爱之牵引</b>——她的壶会被大本营悄悄吸向圆心。别让她先占住中心。'},
+ {name:'月神',full:'阿尔忒弥斯',ava:'moon',lv:'LV.3',color:'#6366f1',err:44,veil:.42,
+  skill:'<b>月雾迷踪</b>——她投完后可能起雾，把你最好的壶横向推偏。'},
+ {name:'战神',full:'阿瑞斯',ava:'war',lv:'LV.4',color:'#dc2626',err:38,smash:true,
+  skill:'<b>战争重锤</b>——他的壶更大更重，撞击碾压一切，别和他正面硬碰。'},
+ {name:'海神',full:'波塞冬',ava:'sea',lv:'LV.5',color:'#0a84ff',err:32,wave:true,
+  skill:'<b>怒海狂澜</b>——他每投完一壶，海浪会把你的壶往外推。留好冰墙和爆炸壶。'},
+ {name:'冥王',full:'哈迪斯',ava:'hades',lv:'LV.6',color:'#475569',err:27,soul:.42,
+  skill:'<b>亡魂拖拽</b>——他投完后可能拖走你最靠近圆心的壶，往营外拽。'},
+ {name:'太阳神',full:'阿波罗',ava:'sun',lv:'LV.7',color:'#f59e0b',err:23,flare:.45,
+  skill:'<b>烈日眩光</b>——他投完后可能闪瞎你的瞄准，下一壶轨迹预览变短。'},
+ {name:'宙斯',full:'众神之王',ava:'zeus',lv:'LV.8 · BOSS',color:'#ff9f0a',err:18,bolt:.45,
+  skill:'<b>天雷滚滚</b>——他投完后可能降雷劈飞你最靠近圆心的壶。分散站位，别把宝全压一颗。'},
+];
+const SKILLS=[
+ {id:'bomb',ic:'💥',nm:'爆炸壶',rar:'rare',ds:'下一壶命中或停下时爆炸，炸飞周围所有壶'},
+ {id:'magnet',ic:'🧲',nm:'磁吸神殿',rar:'common',ds:'下一壶滑行时被大本营吸向圆心'},
+ {id:'wall',ic:'🧊',nm:'冰墙',rar:'common',ds:'在大本营前竖起冰墙，挡住神的进攻路线'},
+ {id:'double',ic:'✨',nm:'双倍计分',rar:'rare',ds:'本局你的得分翻倍'},
+ {id:'vortex',ic:'🌪️',nm:'旋风壶',rar:'rare',ds:'下一壶强力弧线 + 撞击击飞翻倍'},
+ {id:'giant',ic:'🪨',nm:'巨石壶',rar:'common',ds:'下一壶变大变重，碾压一切'},
+ {id:'bolt',ic:'⚡',nm:'天雷',rar:'mythic',ds:'立刻劈掉离圆心最近的一颗神壶'},
+ {id:'freeze',ic:'❄️',nm:'极寒冻结',rar:'common',ds:'神的下一壶准头大减，瑟瑟发抖'},
+ {id:'extra',ic:'🥌',nm:'额外一壶',rar:'common',ds:'本局你多投一颗壶'},
+ {id:'heal',ic:'❤️',nm:'神血',rar:'common',ds:'回复 1 颗心（上限 5）'},
+ {id:'sniper',ic:'🎯',nm:'神之眼',rar:'rare',ds:'下一壶显示精确落点标记'},
+ {id:'gold',ic:'👑',nm:'黄金壶',rar:'mythic',ds:'下一壶若停在大本营内，额外 +2 分'},
+];
+const RARITY={common:{label:'常见',p:.60},rare:{label:'稀有',p:.30},mythic:{label:'罕见',p:.10}};
+const NEXT_BUFFS=['bomb','magnet','vortex','giant','sniper','gold'];
+
+let S;
+function newRun(){
+  S={god:0,hearts:3,run:0,favor:0,hand:[],phase:'draft',spin:0,stones:[],particles:[],floaters:[],
+     pLeft:4,gLeft:4,buffs:new Set(),doubleScore:false,wall:false,frozen:false,
+     aim:null,moving:null,combo:0,sound:true,shakeCd:0,blinded:false};
+  $('log').innerHTML='';
+  log('⚔️ 新的征程开始，先抽一张神赐卡！');
+  syncUI();draft('开局神赐','选一张技能卡，踏上弑神之路。',startBattle);
+}
+function startBattle(){
+  const g=GODS[S.god];
+  S.stones=[];S.pLeft=4;S.gLeft=4;S.phase='aim';
+  S.buffs.clear();S.doubleScore=false;S.wall=false;S.frozen=false;S.moving=null;S.blinded=false;
+  banner(g.name+' · '+g.full);
+  log('对手登场：'+g.name+'（'+g.lv+'）你先投！');
+  syncUI();
+}
+function syncUI(){
+  const g=GODS[S.god];
+  $('path').innerHTML=GODS.map((d,i)=>(i?'<div class="path-line"></div>':'')+
+    '<div class="god-node '+(i<S.god?'done':i===S.god?'now':'')+'"><div class="god-face">'+avatarSVG(d.ava)+
+    '</div><div class="god-name">'+d.name+'</div><div class="god-lv">'+d.lv+'</div></div>').join('');
+  $('versus').innerHTML='<div><div class="vs-ava">'+avatarSVG('koda')+'</div><div class="vs-name">Koda<span>白色毛绒打工仔</span></div></div><div class="vs-mid"><b>VS</b><span>'+g.lv+'</span></div><div><div class="vs-ava god">'+avatarSVG(g.ava)+'</div><div class="vs-name">'+g.name+'<span>'+g.full+'</span></div></div>';
+  $('hearts').textContent='❤️'.repeat(Math.max(0,S.hearts))||'💔';
+  $('godWho').textContent=g.name;$('godDot').style.background=g.color;
+  $('godSkill').innerHTML=g.skill;
+  const sc=liveScore();
+  $('pScore').textContent=sc.p;$('gScore').textContent=sc.g;
+  $('pPips').textContent='🥌'.repeat(Math.max(0,S.pLeft));
+  $('gPips').textContent='🥌'.repeat(Math.max(0,S.gLeft));
+  $('runScore').textContent=S.run;
+  $('favorBar').style.width=clamp(S.favor,0,100)+'%';
+  $('turnPill').textContent=S.phase==='aim'?'🎯 你的回合':S.phase==='ai'?'🤔 '+g.name+'思考中':
+    S.phase==='moving'?'🥌 滑行中…':S.phase==='draft'?'🃏 抽卡中':'✨ 结算中';
+  renderHand();
+}
+function renderHand(){
+  const el=$('hand');
+  if(!S.hand.length){el.innerHTML='<div class="empty-hand">手牌空空——撞击神壶攒满「神赐」也能抽卡 ✨</div>';return;}
+  el.innerHTML='';
+  S.hand.forEach((id,i)=>{
+    const sk=SKILLS.find(s=>s.id===id),b=document.createElement('button');
+    b.className='skill '+sk.rar+(S.buffs.has(id)?' armed':'');
+    b.innerHTML='<span class="rar">'+RARITY[sk.rar].label+'</span><span class="ic">'+sk.ic+'</span><span class="nm">'+sk.nm+'</span><span class="ds">'+sk.ds+'</span>';
+    b.onclick=()=>useSkill(i);el.appendChild(b);
+  });
+}
+function log(t){const el=$('log'),d=document.createElement('div');d.textContent=t;el.prepend(d);
+  while(el.children.length>7)el.lastChild.remove();}
+let bannerTimer;
+function banner(t){const b=$('banner');b.textContent=t;b.classList.add('show');
+  clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),1500);}
+function floater(x,y,text,color,size){S.floaters.push({x,y,text,color:color||'#1d1d1f',size:size||30,life:1});}
+function shake(){if(performance.now()<S.shakeCd)return;S.shakeCd=performance.now()+420;
+  board.classList.remove('shake');void board.offsetWidth;board.classList.add('shake');}
+function burst(x,y,n,colors,speed){for(let i=0;i<n;i++){const a=rnd(0,Math.PI*2),v=rnd(speed*.25,speed);
+  S.particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:rnd(.45,1),r:rnd(2,5.5),c:colors[(Math.random()*colors.length)|0]});}}
+
+let AC=null;
+function tone(f,d,type,vol,slide){if(!S.sound)return;
+  try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    const o=AC.createOscillator(),g=AC.createGain();o.type=type||'sine';o.frequency.value=f;
+    if(slide)o.frequency.exponentialRampToValueAtTime(slide,AC.currentTime+d);
+    g.gain.setValueAtTime(vol||.12,AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+d);
+    o.connect(g).connect(AC.destination);o.start();o.stop(AC.currentTime+d);}catch(e){}}
+function zoneOf(d){return d<26?'center':d<54?'red':d<82?'white':d<HOUSE.r?'blue':'out'}
+const ZONE={center:{label:'🎯 圆心神殿 +60',color:'#ff9f0a',n:80,run:60,favor:20},red:{label:'🔴 红圈！',color:'#ff453a',n:46,run:35,favor:12},white:{label:'⚪ 白圈',color:'#636366',n:30,run:25,favor:8},blue:{label:'🔵 蓝圈进营',color:'#0a84ff',n:20,run:20,favor:5}};
+function zoneFx(st){if(st.dead)return;const z=ZONE[zoneOf(dist(st,HOUSE))];if(!z)return;floater(st.x,st.y-48,z.label,z.color,zoneOf(dist(st,HOUSE))==='center'?38:28);burst(st.x,st.y,z.n,[z.color,'#ffffff','#ffd60a'],zoneOf(dist(st,HOUSE))==='center'?520:320);S.run+=z.run;S.favor+=z.favor;if(zoneOf(dist(st,HOUSE))==='center'){shake();banner('🎯 正中神殿！');}sfx.zone(zoneOf(dist(st,HOUSE)))}
+const sfx={zone:z=>{const m={center:[880,1175,1568],red:[660,880],white:[520,660],blue:[440,554]}[z]||[];m.forEach((f,i)=>setTimeout(()=>tone(f,.28,'triangle',.14),i*95))},throw:()=>tone(320,.35,'sine',.07,90),hit:v=>tone(180+v,.09,'triangle',.16,70),
+  boom:()=>{tone(120,.5,'sawtooth',.2,36);tone(60,.6,'sine',.25,28);},
+  card:()=>{tone(660,.14,'sine',.1);setTimeout(()=>tone(990,.2,'sine',.1),90);},
+  win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.32,'triangle',.13),i*115)),
+  lose:()=>[392,330,262].forEach((f,i)=>setTimeout(()=>tone(f,.35,'triangle',.12),i*150))};
+
+let draftDone=null;
+function draft(title,text,after){
+  S.phase='draft';draftDone=after;syncUI();
+  $('sheetKicker').textContent='神赐降临 · 3 选 1';
+  $('sheetTitle').textContent=title;$('sheetText').textContent=text;
+  $('sheetBtn').style.display='none';
+  const pool=[],used=new Set();
+  while(pool.length<3){const roll=Math.random();const rar=roll<.60?'common':roll<.90?'rare':'mythic';
+    const cands=SKILLS.filter(k=>k.rar===rar&&!used.has(k.id));
+    const pick=cands.length?cands[(Math.random()*cands.length)|0]:SKILLS.filter(k=>!used.has(k.id))[(Math.random()*(SKILLS.length-used.size))|0];
+    used.add(pick.id);pool.push(pick);}
+  const box=$('draft');box.innerHTML='';
+  pool.forEach(sk=>{
+    const b=document.createElement('button');b.className='skill '+sk.rar;
+    b.innerHTML='<span class="rar">'+RARITY[sk.rar].label+'</span><span class="ic">'+sk.ic+'</span><span class="nm">'+sk.nm+'</span><span class="ds">'+sk.ds+'</span>';
+    b.onclick=()=>{S.hand.push(sk.id);sfx.card();$('overlay').classList.remove('show');
+      banner(sk.ic+' '+sk.nm+' 入手！');log('🃏 抽到技能卡：'+sk.ic+' '+sk.nm);
+      const f=draftDone;draftDone=null;syncUI();if(f)f();};
+    box.appendChild(b);
+  });
+  $('overlay').classList.add('show');
+}
+function sheet(kicker,title,text,btnText,after){
+  S.phase='over';syncUI();
+  $('sheetKicker').textContent=kicker;$('sheetTitle').textContent=title;$('sheetText').textContent=text;
+  $('draft').innerHTML='';const btn=$('sheetBtn');btn.style.display='';btn.textContent=btnText;
+  btn.onclick=()=>{$('overlay').classList.remove('show');after&&after();};
+  $('overlay').classList.add('show');
+}
+
+function useSkill(i){
+  if(S.phase!=='aim'){floater(W/2,90,'等你的回合再用哦','#6e6e73',24);return;}
+  const id=S.hand[i],sk=SKILLS.find(s=>s.id===id);
+  if(NEXT_BUFFS.includes(id)){
+    if(S.buffs.has(id)){floater(W/2,90,'已经装备啦','#6e6e73',24);return;}
+    S.buffs.add(id);S.hand.splice(i,1);banner(sk.ic+' '+sk.nm+' 装备！');sfx.card();
+  }else if(id==='wall'){
+    if(S.wall){floater(W/2,90,'冰墙已经在了','#6e6e73',24);return;}
+    S.wall=true;S.hand.splice(i,1);banner('🧊 冰墙升起！');sfx.card();burst(598,270,42,['#aee3ff','#ffffff','#5ac8fa'],220);
+  }else if(id==='double'){
+    if(S.doubleScore){floater(W/2,90,'已经双倍啦','#6e6e73',24);return;}
+    S.doubleScore=true;S.hand.splice(i,1);banner('✨ 双倍计分！');sfx.card();
+  }else if(id==='freeze'){
+    S.frozen=true;S.hand.splice(i,1);banner('❄️ '+GODS[S.god].name+'被冻住了！');sfx.card();
+  }else if(id==='extra'){
+    S.pLeft++;S.hand.splice(i,1);banner('🥌 额外一壶！');sfx.card();
+  }else if(id==='heal'){
+    if(S.hearts>=5){floater(W/2,90,'心已经满啦','#6e6e73',24);return;}
+    S.hearts++;S.hand.splice(i,1);banner('❤️ +1 心');sfx.card();
+  }else if(id==='bolt'){
+    const foes=S.stones.filter(s=>s.team==='god');
+    if(!foes.length){floater(W/2,90,'场上还没有神壶','#6e6e73',24);return;}
+    foes.sort((a,b)=>dist(a,HOUSE)-dist(b,HOUSE));
+    const t=foes[0];S.stones=S.stones.filter(s=>s!==t);S.hand.splice(i,1);
+    burst(t.x,t.y,70,['#ffd60a','#ffffff','#ff9f0a'],420);shake();sfx.boom();
+    banner('⚡ 天雷劈壶！');log('⚡ 你降下天雷，劈掉了'+GODS[S.god].name+'一颗壶！');S.run+=40;
+  }
+  syncUI();
+}
+
+function makeStone(team,x,y,vx,vy,opts){opts=opts||{};
+  return{team,x,y,vx,vy,r:opts.r||STONE_R,m:opts.m||1,buffs:opts.buffs||new Set(),
+    spin:opts.spin||0,curve:opts.curve||0,exploded:false,dead:false};}
+function throwPlayer(dir,power){
+  const b=new Set(S.buffs);S.buffs.clear();
+  const sp=180+power*560;
+  const st=makeStone('player',LAUNCH.x,LAUNCH.y,dir.x*sp,dir.y*sp,{
+    r:b.has('giant')?24:STONE_R,m:b.has('giant')?2.6:1,buffs:b,
+    spin:S.spin||(b.has('vortex')?1:0),curve:b.has('vortex')?190:52});
+  S.blinded=false;S.stones.push(st);S.pLeft--;S.moving=st;S.combo=0;S.phase='moving';
+  board.classList.add('tilt');sfx.throw();burst(LAUNCH.x,LAUNCH.y,16,['#ffffff','#cfe9ff'],130);
+  syncUI();
+}
+function throwGod(){
+  const g=GODS[S.god];
+  const mine=S.stones.filter(s=>s.team==='player'&&dist(s,HOUSE)<HOUSE.r+20).sort((a,b)=>dist(a,HOUSE)-dist(b,HOUSE));
+  let tx=HOUSE.x,ty=HOUSE.y;
+  if(mine.length&&Math.random()<.72){tx=mine[0].x;ty=mine[0].y;}
+  const err=g.err*(S.frozen?2.3:1);S.frozen=false;
+  tx+=rnd(-err,err);ty+=rnd(-err,err)*.8;
+  const dx=tx-LAUNCH.x,dy=ty-LAUNCH.y,d=Math.hypot(dx,dy);
+  const sp=Math.sqrt(2*FRICTION*d)*rnd(.97,1.05);
+  const st=makeStone('god',LAUNCH.x,LAUNCH.y,dx/d*sp,dy/d*sp,{spin:1,r:g.smash?20:STONE_R,m:g.smash?2.2:1,curve:g.curve?rnd(-150,150):rnd(-26,26)});
+  S.stones.push(st);S.gLeft--;S.moving=st;S.phase='moving';
+  board.classList.add('tilt');sfx.throw();log(g.name+'投出一壶…');syncUI();
+}
+
+function stepPhysics(dt){
+  for(const s of S.stones){
+    const sp=Math.hypot(s.vx,s.vy);if(sp<=0)continue;
+    if(s.curve&&sp>30){const px=-s.vy/sp,py=s.vx/sp,c=s.curve*s.spin;
+      s.vx+=px*c*dt;s.vy+=py*c*dt;}
+    const magnet=(s.team==='player'&&s.buffs.has('magnet'))?120:(s.team==='god'&&GODS[S.god].magnet)?GODS[S.god].magnet:0;
+    if(magnet){const dx=HOUSE.x-s.x,dy=HOUSE.y-s.y,d=Math.hypot(dx,dy)||1;
+      s.vx+=dx/d*magnet*dt;s.vy+=dy/d*magnet*dt;}
+    const sp2=Math.hypot(s.vx,s.vy),ns=Math.max(0,sp2-FRICTION*dt);
+    if(ns===0){s.vx=0;s.vy=0;}else{s.vx*=ns/sp2;s.vy*=ns/sp2;}
+    s.x+=s.vx*dt;s.y+=s.vy*dt;
+    if(S.wall&&s.x+s.r>590&&s.x-s.r<606&&s.y>168&&s.y<372&&s.vx>0){
+      s.x=590-s.r;s.vx*=-.45;s.vy*=.8;
+      burst(s.x+s.r,s.y,14,['#aee3ff','#ffffff'],180);sfx.hit(60);floater(s.x,s.y-34,'🧊 撞墙！','#0a84ff',24);}
+    if(s.y<s.r+8){s.y=s.r+8;s.vy=Math.abs(s.vy)*.55;}
+    if(s.y>H-s.r-8){s.y=H-s.r-8;s.vy=-Math.abs(s.vy)*.55;}
+    if(s.x>W+60||s.x<-60)s.dead=true;
+  }
+  for(let i=0;i<S.stones.length;i++)for(let j=i+1;j<S.stones.length;j++){
+    const a=S.stones[i],b=S.stones[j],dx=b.x-a.x,dy=b.y-a.y,d=Math.hypot(dx,dy),min=a.r+b.r;
+    if(d>0&&d<min){
+      const nx=dx/d,ny=dy/d,overlap=(min-d)/2;
+      a.x-=nx*overlap;a.y-=ny*overlap;b.x+=nx*overlap;b.y+=ny*overlap;
+      const rel=(b.vx-a.vx)*nx+(b.vy-a.vy)*ny;
+      if(rel<0){
+        const boost=(a.buffs.has('vortex')||b.buffs.has('vortex'))?1.55:1;
+        const imp=-1.92*rel/(1/a.m+1/b.m)*boost;
+        a.vx-=imp*nx/a.m;a.vy-=imp*ny/a.m;b.vx+=imp*nx/b.m;b.vy+=imp*ny/b.m;
+        const power=Math.abs(rel);
+        burst((a.x+b.x)/2,(a.y+b.y)/2,clamp(power/9,6,34)|0,['#ffffff','#ffe9a8','#aee3ff'],clamp(power*1.5,120,460));
+        sfx.hit(clamp(power,0,220));if(power>190)shake();
+        onHit(a,b,power);
+      }
+    }
+  }
+  S.stones=S.stones.filter(s=>!s.dead);
+  return S.stones.some(s=>Math.hypot(s.vx,s.vy)>4);
+}
+function onHit(a,b,power){
+  const mover=S.moving;if(!mover||!mover.team||mover.team==='wave')return;
+  const other=a===mover?b:b===mover?a:null;if(!other)return;
+  if(mover.team==='player'&&other.team==='god'){
+    S.combo++;S.favor+=16;S.run+=15*S.combo;
+    const words=['','💥 撞上了！','🔥 双连击！','🌪️ 三连撞飞！','👑 神级清场！'];
+    floater(other.x,other.y-40,words[Math.min(S.combo,4)],'#bf4800',26+S.combo*5);
+    if(S.combo>=2)banner(words[Math.min(S.combo,4)]);
+    if(mover.buffs.has('bomb')&&!mover.exploded)explode(mover);
+    syncUI();
+  }
+  if(mover.team==='god'&&other.team==='player'&&power>210)
+    floater(other.x,other.y-40,'😱 你的壶被撞飞了','#0a84ff',24);
+}
+function explode(st){
+  st.exploded=true;shake();sfx.boom();
+  burst(st.x,st.y,90,['#ff453a','#ff9f0a','#ffd60a','#ffffff'],560);
+  floater(st.x,st.y-52,'💥 BOOM!','#ff453a',42);
+  for(const s of S.stones){if(s===st)continue;
+    const dx=s.x-st.x,dy=s.y-st.y,d=Math.hypot(dx,dy);
+    if(d<165&&d>0){const f=(1-d/165)*520;s.vx+=dx/d*f;s.vy+=dy/d*f;}}
+  S.run+=30;
+}
+function resumeMoving(){S.phase='moving';S.moving={team:'wave',buffs:new Set()};syncUI();}
+
+function afterThrow(){
+  board.classList.remove('tilt');
+  const st=S.moving;S.moving=null;
+  if(st&&st.team==='player'){
+    if(st.buffs.has('bomb')&&!st.exploded&&!st.dead){explode(st);resumeMoving();return;}
+    zoneFx(st);
+    if(S.combo>=2)log('🔥 一壶 '+S.combo+' 连击，爽！');
+  }
+  if(st&&st.team==='god'&&!st.dead&&dist(st,HOUSE)<HOUSE.r){floater(st.x,st.y-44,'⚠️ 神壶进营','#bf5af2',24);sfx.zone(zoneOf(dist(st,HOUSE)))} if(st&&st.team==='god'&&godPassive()){resumeMoving();return;}
+  if(S.favor>=100&&(S.pLeft>0||S.gLeft>0)){
+    S.favor-=100;syncUI();
+    setTimeout(()=>draft('神赐攒满！','连击的回报——再抽一张技能卡。',nextTurn),650);
+    return;
+  }
+  syncUI();setTimeout(nextTurn,520);
+}
+function godPassive(){
+  const g=GODS[S.god];
+  const bestPlayer=()=>S.stones.filter(s=>s.team==='player'&&dist(s,HOUSE)<HOUSE.r).sort((a,b)=>dist(a,HOUSE)-dist(b,HOUSE))[0];
+  if(g.veil&&Math.random()<g.veil){const t=bestPlayer();if(t){banner('🌙 月雾迷踪！');t.vy+=(Math.random()<.5?-1:1)*170;t.vx-=40;burst(t.x,t.y,36,['#c7d2fe','#ffffff','#818cf8'],240);log('🌙 月神起雾，把你的壶推偏了！');return true;}}
+  if(g.soul&&Math.random()<g.soul){const t=bestPlayer();if(t){banner('💀 亡魂拖拽！');shake();const dx=t.x-HOUSE.x,dy=t.y-HOUSE.y,d=Math.hypot(dx,dy)||1;t.vx+=dx/d*210-90;t.vy+=dy/d*210;burst(t.x,t.y,42,['#a78bfa','#111827','#e5e7eb'],300);log('💀 冥王拖走了你最好的壶！');return true;}}
+  if(g.flare&&Math.random()<g.flare){banner('☀️ 烈日眩光！');S.blinded=true;burst(HOUSE.x,HOUSE.y,50,['#facc15','#ffffff','#fb923c'],360);log('☀️ 太阳神闪瞎瞄准：下一壶轨迹预览变短！');}
+  if(g.wave){
+    const targets=S.stones.filter(s=>s.team==='player'&&dist(s,HOUSE)<HOUSE.r+46);
+    if(targets.length){
+      banner('🌊 怒海狂澜！');shake();sfx.boom();
+      targets.forEach(s=>{const dx=s.x-HOUSE.x,dy=s.y-HOUSE.y,d=Math.hypot(dx,dy)||1;
+        s.vx+=dx/d*150;s.vy+=dy/d*150;burst(s.x,s.y,18,['#5ac8fa','#ffffff'],240);});
+      log('🌊 波塞冬掀起海浪，推开了你的壶！');return true;
+    }
+  }
+  if(g.bolt&&Math.random()<g.bolt){
+    const targets=S.stones.filter(s=>s.team==='player'&&dist(s,HOUSE)<HOUSE.r).sort((a,b)=>dist(a,HOUSE)-dist(b,HOUSE));
+    if(targets.length){
+      const t=targets[0];banner('⚡ 宙斯降雷！');shake();sfx.boom();
+      burst(t.x,t.y,64,['#ffd60a','#ffffff','#ff9f0a'],480);
+      const a=rnd(0,Math.PI*2);t.vx+=Math.cos(a)*330;t.vy+=Math.sin(a)*330;
+      log('⚡ 宙斯一道天雷劈飞了你最好的壶！');return true;
+    }
+  }
+  return false;
+}
+function nextTurn(){
+  if(S.phase==='over'||S.phase==='draft')return;
+  if(S.pLeft<=0&&S.gLeft<=0){endBattle();return;}
+  const playerNext=(S.pLeft>=S.gLeft&&S.pLeft>0)||S.gLeft<=0;
+  if(playerNext){S.phase='aim';log('🎯 你的回合，拉弓投壶！');syncUI();}
+  else{S.phase='ai';syncUI();setTimeout(()=>{if(S.phase==='ai')throwGod();},950);}
+}
+function liveScore(){
+  if(!S||!S.stones)return{p:0,g:0};
+  const inHouse=S.stones.filter(s=>dist(s,HOUSE)<HOUSE.r).map(s=>({s,d:dist(s,HOUSE)})).sort((a,b)=>a.d-b.d);
+  if(!inHouse.length)return{p:0,g:0};
+  const best=inHouse[0].s.team,oppBest=inHouse.find(x=>x.s.team!==best),limit=oppBest?oppBest.d:Infinity;
+  const n=inHouse.filter(x=>x.s.team===best&&x.d<limit).length;
+  let p=best==='player'?n:0,g=best==='god'?n:0;
+  if(p>0){if(S.doubleScore)p*=2;
+    p+=inHouse.filter(x=>x.s.team==='player'&&x.s.buffs.has('gold')).length*2;}
+  return{p,g};
+}
+function endBattle(){
+  const sc=liveScore(),g=GODS[S.god];
+  S.phase='over';board.classList.remove('tilt');syncUI();
+  if(sc.p>=sc.g){
+    S.run+=120+S.god*80;sfx.win();
+    burst(HOUSE.x,HOUSE.y,120,['#ffd60a','#ff9f0a','#bf5af2','#30d158','#ffffff'],520);
+    if(S.god>=GODS.length-1){
+      banner('👑 弑神成功！');
+      sheet('Olympus Champion','👑 你打穿了奥林匹斯！',
+        '八位神明从酒神到宙斯，全部被你的冰壶撞下神坛。本轮总分 '+S.run+' 分，剩余 '+S.hearts+' 颗心。诸神表示：下次换个项目。','再来一轮 ↻',newRun);
+    }else{
+      banner('🎉 击败'+g.name+'！');log('🎉 '+sc.p+' : '+sc.g+' 击败'+g.name+'！');
+      draft('击败'+g.name+'！','比分 '+sc.p+' : '+sc.g+'。抽一张技能卡，迎战下一位神明。',()=>{S.god++;startBattle();});
+    }
+  }else{
+    S.hearts--;sfx.lose();shake();
+    if(S.hearts<=0){
+      banner('💔 倒在'+g.name+'面前');
+      sheet('Game Over','💔 诸神守住了神坛',
+        '你倒在了'+g.name+'（'+g.full+'）面前，本轮总分 '+S.run+' 分。抽更好的技能、把爆炸壶留给关键一投，再战！','重新挑战 ↻',newRun);
+    }else{
+      banner('😖 输给'+g.name+'，-1 ❤️');
+      log('😖 '+sc.p+' : '+sc.g+' 输给'+g.name+'，还剩 '+S.hearts+' 颗心。抽卡再战！');
+      draft('虽败犹荣','比分 '+sc.p+' : '+sc.g+'，失去 1 颗心。抽一张技能卡，重新挑战'+g.name+'。',startBattle);
+    }
+  }
+  syncUI();
+}
+
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  const ice=ctx.createLinearGradient(0,0,W,H);
+  ice.addColorStop(0,'#eef7ff');ice.addColorStop(.55,'#d8ecfd');ice.addColorStop(1,'#c3e0fa');
+  ctx.fillStyle=ice;ctx.fillRect(0,0,W,H);
+  if(board.classList.contains('tilt')){ // ground perspective grid + depth
+    ctx.strokeStyle='rgba(0,90,200,.22)';ctx.lineWidth=1.5;
+    for(let i=0;i<=12;i++){const x=i*(W/12);ctx.beginPath();ctx.moveTo(W/2+(x-W/2)*.25,H*.08);ctx.lineTo(x,H);ctx.stroke();}
+    for(let i=0;i<10;i++){const y=H*.1+Math.pow(i/9,1.7)*H*.9;ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+    const vg=ctx.createLinearGradient(0,0,0,H);vg.addColorStop(0,'rgba(180,220,255,.45)');vg.addColorStop(.45,'rgba(255,255,255,0)');vg.addColorStop(1,'rgba(0,40,90,.14)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+  }
+  ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=1.4;
+  for(let i=0;i<26;i++){const y=(i*47)%H;ctx.beginPath();ctx.moveTo(0,y);
+    ctx.bezierCurveTo(W*.3,y+14,W*.7,y-14,W,y+8);ctx.stroke();}
+  ctx.strokeStyle='rgba(10,132,255,.35)';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(52,26);ctx.lineTo(52,H-26);ctx.stroke();
+  ctx.strokeStyle='rgba(255,69,58,.4)';
+  ctx.beginPath();ctx.moveTo(560,26);ctx.lineTo(560,H-26);ctx.stroke();
+  ctx.fillStyle='rgba(110,110,115,.75)';ctx.font='700 13px -apple-system,sans-serif';
+  ctx.fillText('投壶区',62,44);ctx.fillText('过线区',570,44);
+  const rings=[[HOUSE.r,'#0a84ff'],[82,'#ffffff'],[54,'#ff453a'],[26,'#ffffff']];
+  for(const[r,c]of rings){ctx.beginPath();ctx.arc(HOUSE.x,HOUSE.y,r,0,7);
+    ctx.fillStyle=c;ctx.globalAlpha=c==='#ffffff'?.92:.82;ctx.fill();ctx.globalAlpha=1;}
+  ctx.beginPath();ctx.arc(HOUSE.x,HOUSE.y,7,0,7);ctx.fillStyle='#1d1d1f';ctx.fill();
+  ctx.font='900 44px -apple-system,"PingFang SC",sans-serif';ctx.globalAlpha=.14;ctx.textAlign='center';
+  ctx.fillText(GODS[S.god].name,HOUSE.x,HOUSE.y+22);ctx.globalAlpha=1;ctx.textAlign='left';
+  ctx.beginPath();ctx.arc(LAUNCH.x,LAUNCH.y,26,0,7);
+  ctx.strokeStyle='rgba(29,29,31,.25)';ctx.lineWidth=2.5;ctx.setLineDash([6,6]);ctx.stroke();ctx.setLineDash([]);
+  if(S.wall){
+    const wg=ctx.createLinearGradient(590,0,606,0);
+    wg.addColorStop(0,'rgba(174,227,255,.95)');wg.addColorStop(1,'rgba(90,200,250,.75)');
+    ctx.fillStyle=wg;roundRect(590,168,16,204,8);ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.9)';ctx.lineWidth=2;roundRect(590,168,16,204,8);ctx.stroke();
+    ctx.font='22px serif';ctx.fillText('🧊',586,158);
+  }
+  if(S.phase==='aim'&&S.aim&&S.aim.power>.03)drawAim();
+  if(S.phase==='aim')drawStone({team:'player',x:LAUNCH.x,y:LAUNCH.y,r:S.buffs.has('giant')?24:STONE_R,buffs:S.buffs},true);
+  [...S.stones].sort((a,b)=>a.y-b.y).forEach(s=>drawStone(s,false));
+  for(const p of S.particles){ctx.globalAlpha=clamp(p.life,0,1);
+    ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fillStyle=p.c;ctx.fill();}
+  ctx.globalAlpha=1;ctx.textAlign='center';
+  for(const f of S.floaters){ctx.globalAlpha=clamp(f.life,0,1);
+    ctx.font='900 '+f.size+'px -apple-system,"PingFang SC",sans-serif';
+    ctx.lineWidth=5;ctx.strokeStyle='rgba(255,255,255,.85)';
+    ctx.strokeText(f.text,f.x,f.y);ctx.fillStyle=f.color;ctx.fillText(f.text,f.x,f.y);}
+  ctx.globalAlpha=1;ctx.textAlign='left';
+}
+function roundRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
+function drawStone(s,ghost){
+  const tilt=board.classList.contains('tilt');
+  const depth=tilt?(.72+(s.y/H)*.55):1; s._r=R*depth; ctx.beginPath();ctx.ellipse(s.x+8*depth,s.y+s._r*.95,s._r*1.25,tilt?s._r*.55:s._r*.4,0,0,7);
+  ctx.fillStyle='rgba(20,50,90,.24)';ctx.fill();
+  const R=s._r||R; const color=s.team==='player'?'#ff453a':GODS[S.god].color;
+  const g=ctx.createRadialGradient(s.x-R*.35,s.y-R*.4,R*.15,s.x,s.y,R*1.15);
+  g.addColorStop(0,'#ffffff');g.addColorStop(.45,'#e8edf2');g.addColorStop(1,'#9fb2c4');
+  ctx.beginPath();ctx.arc(s.x,s.y,R,0,7);ctx.fillStyle=g;ctx.fill();
+  ctx.lineWidth=2;ctx.strokeStyle='rgba(29,29,31,.18)';ctx.stroke();
+  ctx.beginPath();ctx.arc(s.x,s.y,R*.68,0,7);ctx.fillStyle=color;ctx.fill();
+  ctx.beginPath();ctx.arc(s.x,s.y,R*.34,0,7);ctx.fillStyle='rgba(255,255,255,.92)';ctx.fill();
+  ctx.beginPath();ctx.arc(s.x,s.y,R*.5,Math.PI*1.08,Math.PI*1.92);
+  ctx.lineWidth=R*.24;ctx.strokeStyle=color;ctx.lineCap='round';ctx.stroke();
+  if(ghost){ctx.beginPath();ctx.arc(s.x,s.y,R+7+Math.sin(performance.now()/240)*2.5,0,7);
+    ctx.strokeStyle='rgba(0,113,227,.55)';ctx.lineWidth=3;ctx.stroke();}
+  const icons=[...s.buffs].map(id=>(SKILLS.find(k=>k.id===id)||{}).ic).filter(Boolean);
+  if(icons.length){ctx.font=(R+4)+'px serif';ctx.textAlign='center';
+    ctx.fillText(icons[0],s.x,s.y-R-8);ctx.textAlign='left';}
+}
+function drawAim(){
+  const dir=S.aim.dir,power=S.aim.power,sp=180+power*560;
+  let x=LAUNCH.x,y=LAUNCH.y,vx=dir.x*sp,vy=dir.y*sp;
+  const curve=S.buffs.has('vortex')?190:52,spin=S.spin||(S.buffs.has('vortex')?1:0),dt=1/30;
+  const steps=S.blinded&&!S.buffs.has('sniper')?12:(S.buffs.has('sniper')?150:44);
+  ctx.fillStyle='rgba(0,113,227,.85)';
+  for(let i=0;i<steps;i++){
+    const s=Math.hypot(vx,vy);if(s<8)break;
+    const px=-vy/s,py=vx/s;vx+=px*curve*spin*dt;vy+=py*curve*spin*dt;
+    const s2=Math.hypot(vx,vy),ns=Math.max(0,s2-FRICTION*dt);vx*=ns/s2;vy*=ns/s2;
+    x+=vx*dt;y+=vy*dt;
+    if(i%3===0){ctx.globalAlpha=clamp(1-i/steps,.15,1);
+      ctx.beginPath();ctx.arc(x,y,Math.max(2,5.5-i*.045),0,7);ctx.fill();}
+  }
+  ctx.globalAlpha=1;
+  if(S.buffs.has('sniper')){
+    ctx.strokeStyle='#ff453a';ctx.lineWidth=3.5;
+    ctx.beginPath();ctx.moveTo(x-15,y-15);ctx.lineTo(x+15,y+15);
+    ctx.moveTo(x+15,y-15);ctx.lineTo(x-15,y+15);ctx.stroke();
+    ctx.font='800 15px -apple-system,sans-serif';ctx.fillStyle='#ff453a';ctx.fillText('🎯 落点',x+20,y+5);
+  }
+  ctx.strokeStyle='rgba(255,69,58,.75)';ctx.lineWidth=3.5;ctx.setLineDash([8,7]);
+  ctx.beginPath();ctx.moveTo(LAUNCH.x,LAUNCH.y);
+  ctx.lineTo(LAUNCH.x-dir.x*power*150,LAUNCH.y-dir.y*power*150);ctx.stroke();ctx.setLineDash([]);
+}
+
+let last=performance.now();
+function loop(now){
+  const dt=clamp((now-last)/1000,0,.033);last=now;
+  if(S.phase==='moving'){
+    for(let i=0;i<3;i++)stepPhysics(dt/3);
+    if(S.stones.every(s=>Math.hypot(s.vx,s.vy)<=4)){
+      S.stones.forEach(s=>{s.vx=0;s.vy=0;});S.phase='settle';afterThrow();
+    }
+  }
+  for(const p of S.particles){p.x+=p.vx*dt;p.y+=p.vy*dt;p.vx*=.92;p.vy*=.92;p.life-=dt*1.5;}
+  S.particles=S.particles.filter(p=>p.life>0);
+  for(const f of S.floaters){f.y-=44*dt;f.life-=dt*.75;}
+  S.floaters=S.floaters.filter(f=>f.life>0);
+  draw();requestAnimationFrame(loop);
+}
+
+let dragStart=null;
+cv.addEventListener('pointerdown',e=>{
+  if(S.phase!=='aim')return;
+  dragStart={cx:e.clientX,cy:e.clientY};cv.setPointerCapture(e.pointerId);
+});
+cv.addEventListener('pointermove',e=>{
+  if(!dragStart||S.phase!=='aim')return;
+  const r=cv.getBoundingClientRect();
+  const dx=(dragStart.cx-e.clientX)/r.width*W,dy=(dragStart.cy-e.clientY)/r.height*H;
+  const len=Math.hypot(dx,dy);
+  S.aim=len>14?{dir:{x:dx/len,y:dy/len},power:clamp(len/330,0,1)}:null;
+  $('powerBar').style.width=(S.aim?S.aim.power*100:0)+'%';
+});
+function endDrag(){
+  if(!dragStart)return;dragStart=null;$('powerBar').style.width='0%';
+  if(S.phase==='aim'&&S.aim&&S.aim.power>.06){const a=S.aim;S.aim=null;throwPlayer(a.dir,a.power);}
+  else{S.aim=null;board.classList.remove('tilt');}
+}
+cv.addEventListener('pointerup',endDrag);
+cv.addEventListener('pointercancel',endDrag);
+$('spinSeg').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  S.spin=+b.dataset.spin;
+  [...$('spinSeg').children].forEach(x=>x.classList.toggle('on',x===b));
+});
+$('restartBtn').onclick=()=>{$('overlay').classList.remove('show');newRun();};
+$('soundBtn').onclick=e=>{S.sound=!S.sound;e.currentTarget.textContent=S.sound?'🔊 音效':'🔇 静音';};
+
+newRun();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
